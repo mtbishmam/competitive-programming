@@ -13,74 +13,57 @@ using namespace std;
 #define rep(i,a,b) for(int i=a; i<(b); ++i)
 TT> using V = vector<T>; using vi = V<int>;
 using ll = long long; using pii=pair<int,int>;
-
+const int MOD = 998244353;
 void solve(int cs) {
     int n; cin >> n;
     string s; cin >> s;
 
-    vi divs;
-    for (int i = 1; i * i <= n; i++) {
+    vi freqs;
+    for (int i = 1; i * i <= n; ++i) {
         if (n % i == 0) {
-            divs.push_back(i);
-            if (i != n / i) divs.push_back(n / i);
+            freqs.push_back(n / i);
+            if (i != n / i) freqs.push_back(i);
         }
     }
+    const int A = 26;
+    map<int, int> mp;
+    rep(i, 0, n) mp[s[i]]++;
+    V<pii> cnts; rep(i, 0, A) cnts.push_back({mp['a' + i], 'a' + i});
+    sort(all(cnts)); reverse(all(cnts));
 
-    int A = 26; vi cnts(A);
-    rep(i, 0, n) cnts[s[i] - 'a']++;
-    V<pii> vp; rep(i, 0, A) vp.push_back({cnts[i], i});
-    sort(all(vp)); reverse(all(vp));
-
-    int ans = n, bk = -1;
-    for (auto& k : divs) {
-        int grps = n / k;
-        if (grps > A) continue;
-        int cur = 0, i = 0;
-        for (; i < min(grps, sz(vp)); i++) {
-            auto& [cnt, c] = vp[i];
-            cur += max((int)0, cnt - k);
-        }
-        for (; i < sz(vp); i++) cur += vp[i].first;
+    int ans = n + 1, bfreq, grps;
+    for (auto& freq : freqs) {
+        int chars = n / freq;
+        if (chars > A) continue;
+        int cur = 0;
+        rep(i, 0, chars) cur += max((int)0, cnts[i].first - freq);
+        rep(i, chars, A) cur += cnts[i].first;
         if (cur < ans) {
             ans = cur;
-            bk = k;
+            bfreq = freq;
+            grps = chars;
         }
     }
-    dbg(bk);
-    map<char, int> freq;
-    for (int i = 0; i < min(n / bk, sz(vp)); i++) freq[vp[i].second + 'a'] = bk;
-    //int nk = n / bk; map<char, int> freq;
-    //for (int i = sz(vp) - 1; i >= 0; i--) {
-    //    auto& [cnt, c] = vp[i];
-    //    if (!freq.count(c + 'a')) {
-    //        freq[c + 'a'] = bk;
-    //        nk--;
-    //    }
-    //    if (nk == 0) break;
-    //}
-    dbg(freq);
-    string sans = s; auto it = freq.begin();
-    vi fixed(n);
+    map<int, int> fixed;
+    rep(i, 0, grps) fixed[cnts[i].second] = 1;
+    vi pos;
     rep(i, 0, n) {
-        int c = s[i];
-        if (freq.count(c) && freq[c]) {
-            freq[c]--;
-            fixed[i] = 1;
-        }
+        if (fixed[s[i]]) {
+            if (mp[s[i]] > bfreq) {
+                pos.push_back(i);
+                mp[s[i]]--;
+            }
+        } else pos.push_back(i), mp[s[i]]--;
     }
-    rep(i, 0, n) {
-        if (fixed[i]) continue;
-        int c = s[i];
-        if (freq.count(c) && freq[c]) {
-            freq[c]--;
-        } else {
-            while (it != freq.end() && it->second == 0) it++;
-            sans[i] = it->first;
-            it->second--;
+    rep(i, 0, A) if (fixed['a' + i]) {
+        while (mp['a' + i] < bfreq) {
+            s[pos.back()] = 'a' + i;
+            pos.pop_back();
+            mp['a' + i]++;
         }
     }
     cout << ans << endl;
-    cout << sans << endl;
+    cout << s << endl;
 }
 signed main() {
     cin.tie(0)->sync_with_stdio(0);
