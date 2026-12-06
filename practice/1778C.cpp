@@ -6,39 +6,49 @@ using namespace std;
 #define TT template <typename T
 #endif
 
-#define int int64_t
+// #define int int64_t
 #define endl '\n'
 #define sz(x) (int) (x).size()
 #define all(x) begin(x), end(x)
 #define rep(i,a,b) for(int i=a; i<(b); ++i)
 TT> using V = vector<T>; using vi = V<int>;
 using ll = long long; using pii=pair<int,int>;
-
+const int MOD = 998244353;
 void solve(int cs) {
     int n, k; cin >> n >> k;
-    string s; cin >> s;
-    string t; cin >> t;
+    string s, t; cin >> s >> t;
 
-    V<pii> segs;
-    for (int i = 0; i < n; i++) {
-        int j = i;
-        while (j < n && s[j] == t[j]) j++;
-        if (j - i) segs.push_back({i, j - 1});
-        i = j;
+    V<char> chars;
+    rep(i, 0, n) if (s[i] != t[i]) chars.push_back(s[i]);
+    sort(all(chars));
+    chars.erase(unique(all(chars)), chars.end());
+
+    ll ans = 0; string ps = s; vi has(26);
+    for (int mask = 0; mask < (1 << sz(chars)); mask++) {
+        if (__builtin_popcount(mask) > k) continue;
+
+        for (int i = 0; i < sz(chars); i++) if (mask & (1 << i)) has[chars[i] - 'a'] = 1;
+        // for (int i = 0; i < n; i++) if (s[i] != t[i] && has[i]) {
+        //     auto it = lower_bound(all(curst), s[i]);
+        //     if (it != curst.end() && *it == s[i]) s[i] = t[i];
+        // }
+
+        // for (int i = 0; i < diff; i++)
+        //     if (mask & (1 << i)) s[pos[i]] = t[pos[i]];
+
+        ll cur = 0;
+        for (int i = 0; i < n; i++) {
+            if (s[i] != t[i] && !has[s[i] - 'a']) continue;
+            int j = i;
+            while (j < n && (s[j] == t[j] || has[s[j] - 'a'])) j++;
+            int len = j - i;
+            cur += (len * (len + 1ll)) / 2;
+            i = j;
+        }
+        ans = max(ans, cur);
+        for (int i = 0; i < sz(chars); i++) if (mask & (1 << i)) has[chars[i] - 'a'] = 0;
     }
-    // what if segs empty?
-    // multiset<pii> ms; // {delta_inc, cost}
-    int best = 0
-    auto nc2 = [&](int x) { return x * (x - 1) / 2; };
-    for (int i = 0; i < sz(segs) - 1; i++) {
-        auto& [l1, r1] = segs[i];
-        auto& [l2, r2] = segs[i + 1];
-        int len1 = r1 - l1 + 1;
-        int len2 = r2 - l2 + 1;
-        int len = r2 - l1 + 1;
-        int profit = nc2(len) - (nc2(len1) + nc2(len2));
-        int cost = max(0ll, l2 - r1 - 1);
-    }
+    cout << ans << endl;
 }
 signed main() {
     cin.tie(0)->sync_with_stdio(0);
