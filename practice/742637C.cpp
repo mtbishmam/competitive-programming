@@ -38,26 +38,30 @@ void solve(int cs) {
 
     int best = 0;
     DSU ds(n + 1);
-    sort(all(edges));
+    sort(all(edges)); vi taken(m);
     for (int i = 0; i < m; i++) {
         auto& [w, u, v] = edges[i];
-        if (ds.merge(u, v)) best += w;
+        if (ds.merge(u, v)) best += w, taken[i] = 1;
     }
 
-    int best2 = INF;
+    vi best2;
     for (int i = 0; i < m; i++) {
-        int cur = 0;
-        ds = DSU(n + 1);
-        for (int j = 0; j < m; j++) {
-            if (i == j) continue;
-            auto& [w, u, v] = edges[j];
-            if (ds.merge(u, v)) {
-                cur += w;
+        if (taken[i]) {
+            int cur = 0;
+            ds = DSU(n + 1);
+            for (int j = 0; j < m; j++) {
+                if (i == j) continue;
+                auto& [w, u, v] = edges[j];
+                if (ds.merge(u, v)) {
+                    cur += w;
+                }
             }
+            if (ds.size(n) == n && cur > best) best2.push_back(cur);
         }
-        if (ds.size(n) == n && cur > best) best2 = min(best2, cur);
     }
-    cout << (best2 == INF ? -1 : best2) << endl;
+    sort(all(best2));
+    auto it = upper_bound(all(best2), best);
+    cout << (it == best2.end() ? -1 : *it) << endl;
 }
 signed main() {
     cin.tie(0)->sync_with_stdio(0);
